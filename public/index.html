@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Neato D7 Controller</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family: Arial; text-align:center; padding:20px;">
+
+<h1>Neato D7</h1>
+
+<div id="info"></div>
+
+<button onclick="start()">Démarrer</button>
+<button onclick="stop()">Arrêter</button>
+<button onclick="base()">Retour base</button>
+<button onclick="refresh()">Rafraîchir</button>
+
+<script>
+let serial = null;
+const API = "";
+
+async function loadRobot() {
+  const res = await fetch(API + "/robots");
+  const data = await res.json();
+  serial = data[0].serial;
+  refresh();
+}
+
+async function refresh() {
+  const res = await fetch(API + "/state/" + serial);
+  const data = await res.json();
+  document.getElementById("info").innerHTML =
+    "Batterie: " + data.charge + "%<br>État: " + data.state;
+}
+
+async function start() {
+  await fetch(API + "/command/" + serial, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd: "startCleaning" })
+  });
+}
+
+async function stop() {
+  await fetch(API + "/command/" + serial, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd: "stopCleaning" })
+  });
+}
+
+async function base() {
+  await fetch(API + "/command/" + serial, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ cmd: "sendToBase" })
+  });
+}
+
+loadRobot();
+</script>
+
+</body>
+</html>
